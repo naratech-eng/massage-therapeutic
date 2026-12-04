@@ -237,4 +237,32 @@ class MemoryStorage {
   }
 }
 
-export const db = new MemoryStorage();
+import { DynamoStorage } from './dynamo';
+
+// Use DynamoDB in production (or when explicitly configured); in-memory store otherwise.
+const useDynamo =
+  process.env.USE_DYNAMODB === 'true' ||
+  (process.env.NODE_ENV === 'production' && !!process.env.DYNAMODB_TABLE_NAME);
+
+interface StorageLike {
+  createBookingRequest: MemoryStorage['createBookingRequest'];
+  getBookings: MemoryStorage['getBookings'];
+  getBooking: MemoryStorage['getBooking'];
+  getConfirmedBookings: MemoryStorage['getConfirmedBookings'];
+  getBlocks: MemoryStorage['getBlocks'];
+  addBlock: MemoryStorage['addBlock'];
+  approveBooking: MemoryStorage['approveBooking'];
+  declineBooking: MemoryStorage['declineBooking'];
+  getOutboxEmails: MemoryStorage['getOutboxEmails'];
+  updateOutboxStatus: MemoryStorage['updateOutboxStatus'];
+}
+
+const dynamo = new DynamoStorage();
+const memory = new MemoryStorage();
+
+export const db: StorageLike & { _reset?: () => void } = useDynamo
+  ? (dynamo as unknown as StorageLike)
+  : memory;
+
+// Test-only access to the memory store reset hook.
+export const _memoryStore = memory;
