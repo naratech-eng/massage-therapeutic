@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { verifyAdminSession, createAdminSessionToken, ADMIN_CREDENTIALS } from '@/lib/auth';
+import { verifyAdminSession, createAdminSessionToken, validateAdminCredentials } from '@/lib/auth';
 import { db } from '@/lib/storage';
 
 export async function POST(request: Request) {
@@ -8,7 +8,7 @@ export async function POST(request: Request) {
 
     if (action === 'login') {
       const { username, password } = await request.json();
-      if (username === ADMIN_CREDENTIALS.username && password === ADMIN_CREDENTIALS.password) {
+      if (validateAdminCredentials(username, password)) {
         const token = await createAdminSessionToken(username);
         const response = NextResponse.json({ ok: true, role: 'admin' });
         response.cookies.set('mohani_admin_session', token, {

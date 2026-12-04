@@ -5,10 +5,21 @@ const SECRET_KEY = new TextEncoder().encode(
   process.env.ADMIN_JWT_SECRET || 'dev_mohani_clinic_secure_jwt_secret_key_2026_minimum_32_chars'
 );
 
-export const ADMIN_CREDENTIALS = {
-  username: process.env.ADMIN_USERNAME || 'admin',
-  password: process.env.ADMIN_PASSWORD || 'MohaniGuelph2026!',
-};
+export function validateAdminCredentials(username?: string, password?: string): boolean {
+  const configuredUser = process.env.ADMIN_USERNAME;
+  const configuredPass = process.env.ADMIN_PASSWORD;
+
+  // In production, require explicitly configured environment variables.
+  // In development, fall back to default only if not configured.
+  const expectedUser = configuredUser || (process.env.NODE_ENV !== 'production' ? 'admin' : '');
+  const expectedPass = configuredPass || (process.env.NODE_ENV !== 'production' ? 'MohaniGuelph2026!' : '');
+
+  if (!expectedUser || !expectedPass) {
+    return false;
+  }
+
+  return username === expectedUser && password === expectedPass;
+}
 
 export async function createAdminSessionToken(username: string): Promise<string> {
   return new SignJWT({ username, role: 'admin' })
