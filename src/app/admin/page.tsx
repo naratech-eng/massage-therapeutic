@@ -450,7 +450,17 @@ export default function AdminPage() {
                               : 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-300 border border-red-300 dark:border-red-800'
                           }`}
                         >
-                          {mail.status}
+                          {mail.status === 'sent_to_smtp'
+                            ? 'Sent'
+                            : mail.status === 'queued'
+                            ? 'Queued'
+                            : mail.status === 'sending'
+                            ? 'Sending'
+                            : mail.status === 'retry_scheduled'
+                            ? 'Retrying'
+                            : mail.status === 'failed'
+                            ? 'Failed'
+                            : mail.status}
                         </span>
                       </td>
                       <td className="py-3 px-4">{mail.attempts} / {mail.maxAttempts}</td>

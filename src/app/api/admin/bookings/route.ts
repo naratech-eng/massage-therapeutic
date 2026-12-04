@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { verifyAdminSession, createAdminSessionToken, validateAdminCredentials } from '@/lib/auth';
 import { db } from '@/lib/storage';
+import { processEmailOutbox } from '@/lib/email';
 
 export async function POST(request: Request) {
   try {
@@ -47,7 +48,16 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: result.error }, { status: 409 });
       }
 
-      return NextResponse.json({ ok: true, booking: result.booking });
+      // Attempt immediate delivery of the confirmation email; the outbox
+      // remains authoritative if SMTP fails (EventBridge retries it).
+      let emailResult = null;
+      try {
+        emailResult = await processEmailOutbox();
+      } catch {
+        emailResult = { error: 'Immediate send failed; queued for retry.' };
+      }
+
+      return NextResponse.json({ ok: true, booking: result.booking, email: emailResult });
     }
 
     if (subAction === 'decline') {
@@ -60,7 +70,14 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: result.error }, { status: 409 });
       }
 
-      return NextResponse.json({ ok: true });
+      let emailResult = null;
+      try {
+        emailResult = await processEmailOutbox();
+      } catch {
+        emailResult = { error: 'Immediate send failed; queued for retry.' };
+      }
+
+      return NextResponse.json({ ok: true, email: emailResult });
     }
 
     return NextResponse.json({ error: 'Unknown subAction.' }, { status: 400 });
