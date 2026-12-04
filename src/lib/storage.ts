@@ -53,6 +53,31 @@ class MemoryStorage {
       updatedAt: now,
     };
 
+    // Admin notification email
+    const adminNotifId = 'out_' + Math.random().toString(36).substring(2, 10);
+    const adminNotification: EmailOutboxRecord = {
+      id: adminNotifId,
+      bookingId: id,
+      type: 'admin_notification',
+      recipientEmail: CLINIC_INFO.email,
+      recipientName: CLINIC_INFO.practitioner,
+      subject: `New Booking Request — ${booking.serviceName} on ${booking.torontoDate} at ${booking.torontoTime}`,
+      bodyText: `New booking request received.\n\n` +
+        `Client: ${booking.clientName}\n` +
+        `Service: ${booking.serviceName} (${booking.durationMinutes} mins)\n` +
+        `Requested: ${booking.torontoDate} at ${booking.torontoTime}\n` +
+        `Contact: ${booking.clientEmail} / ${booking.clientPhone}\n` +
+        (booking.clientNotes ? `Notes: ${booking.clientNotes}\n` : '') +
+        `\nLog in to the staff portal to approve or decline this request.`,
+      status: 'queued',
+      attempts: 0,
+      maxAttempts: 5,
+      nextAttemptAt: now,
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.outbox.set(adminNotifId, adminNotification);
+
     this.outbox.set(emailId, acknowledgementEmail);
 
     return { booking, acknowledgementEmail };

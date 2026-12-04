@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/storage';
+import { processEmailOutbox } from '@/lib/email';
 import { CLINIC_SERVICES } from '@/lib/services';
 import { canScheduleAppointment, ValidDuration } from '@/lib/scheduling';
 
@@ -76,6 +77,14 @@ export async function POST(request: Request) {
       contactPreference: contactPreference === 'phone' ? 'phone' : 'email',
       clientNotes: clientNotes ? clientNotes.trim() : undefined,
     });
+
+    // Attempt immediate delivery of the acknowledgement + admin notification;
+    // the outbox remains authoritative and EventBridge retries on failure.
+    try {
+      await processEmailOutbox();
+    } catch {
+      // Queued emails will be retried by the scheduled worker.
+    }
 
     return NextResponse.json({
       ok: true,

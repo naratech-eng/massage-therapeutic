@@ -25,12 +25,12 @@ describe('Decoupled Email Outbox & Failure Resilience', () => {
     });
 
     const initialOutbox = await db.getOutboxEmails();
-    expect(initialOutbox.length).toBe(1);
+    expect(initialOutbox.length).toBe(2);
     expect(initialOutbox[0].status).toBe('queued');
 
     const result = await processEmailOutbox();
-    expect(result.processed).toBe(1);
-    expect(result.sent).toBe(1);
+    expect(result.processed).toBe(2);
+    expect(result.sent).toBe(2);
 
     const updatedOutbox = await db.getOutboxEmails();
     expect(updatedOutbox[0].status).toBe('sent_to_smtp');

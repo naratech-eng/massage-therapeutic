@@ -23,7 +23,7 @@ export interface BookingRecord {
 export interface EmailOutboxRecord {
   id: string;
   bookingId: string;
-  type: 'request_acknowledgement' | 'admin_confirmation' | 'decline_notification';
+  type: 'request_acknowledgement' | 'admin_confirmation' | 'decline_notification' | 'admin_notification';
   recipientEmail: string;
   recipientName: string;
   subject: string;
