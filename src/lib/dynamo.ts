@@ -12,8 +12,19 @@ import { CLINIC_INFO } from './services';
 
 const TABLE_NAME = process.env.DYNAMODB_TABLE_NAME || 'MohaniBookings';
 
+// Amplify SSR compute runs without an IAM execution role, so explicit
+// credentials for a least-privilege IAM user are provided via env vars.
+// Locally (with `aws configure` profiles) the default credential chain is used.
+const dynamoKeyId = process.env.DYNAMO_ACCESS_KEY_ID;
+const dynamoSecret = process.env.DYNAMO_SECRET_ACCESS_KEY;
+
 const client = DynamoDBDocumentClient.from(
-  new DynamoDBClient({ region: process.env.AWS_REGION || process.env.AWS_DEFAULT_REGION || 'us-east-2' })
+  new DynamoDBClient({
+    region: process.env.AWS_REGION || process.env.AWS_DEFAULT_REGION || 'ca-central-1',
+    ...(dynamoKeyId && dynamoSecret
+      ? { credentials: { accessKeyId: dynamoKeyId, secretAccessKey: dynamoSecret } }
+      : {}),
+  })
 );
 
 function newId(prefix: string): string {
